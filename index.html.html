@@ -1,0 +1,1908 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Balap Hijrah: Menuju Madinah - Game Edukasi PAI Kelas 4 SD</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka & Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-display: 'Fredoka', sans-serif;
+      --font-body: 'Nunito', sans-serif;
+    }
+    body {
+      font-family: var(--font-body);
+      background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 45%, #fde68a 80%, #f59e0b 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* Tombol 3D Ramah Anak */
+    .btn-3d {
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.22);
+    }
+    .btn-3d:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.22);
+    }
+
+    /* Animasi Melayang */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    /* Animasi Pop */
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Canvas Responsif */
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Scrollbar rapi */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(245, 158, 11, 0.7);
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body class="text-slate-800 flex flex-col items-center justify-between min-h-screen p-2 sm:p-4">
+
+  <!-- ==================== TOP BAR GLOBAL ==================== -->
+  <header class="w-full max-w-6xl flex items-center justify-between bg-white/85 backdrop-blur-md rounded-2xl px-4 py-2.5 shadow-lg border-2 border-amber-300 mb-3 z-30">
+    <div class="flex items-center gap-2.5">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-xl shadow-md">
+        🕌
+      </div>
+      <div>
+        <h1 class="font-display text-lg sm:text-xl font-bold text-emerald-800 leading-tight">Balap Hijrah</h1>
+        <p class="text-xs font-bold text-amber-600">PAI Kelas 4 SD • Menuju Madinah</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="btnLeaderboardTop" onclick="openLeaderboard()" class="btn-3d bg-amber-400 hover:bg-amber-500 text-amber-950 font-display font-bold px-3 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5">
+        <span>🏆</span><span class="hidden sm:inline">Papan Skor</span>
+      </button>
+      <button id="btnMute" onclick="toggleMute()" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-bold px-3 py-2 rounded-xl text-sm flex items-center gap-1" title="Suara Hidup/Mati">
+        <span id="muteIcon">🔊</span>
+      </button>
+      <button id="btnHomeTop" onclick="confirmGoHome()" class="hidden btn-3d bg-rose-500 hover:bg-rose-600 text-white font-display font-bold px-3 py-2 rounded-xl text-xs sm:text-sm">
+        🏠 Beranda
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== SCREEN 1: LOGIN & PENGATURAN ==================== -->
+  <main id="screenLogin" class="w-full max-w-4xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-4 border-amber-300 p-5 sm:p-8 my-auto animate-pop">
+    <div class="text-center mb-6">
+      <div class="inline-flex items-center gap-2 bg-emerald-100 text-emerald-800 font-bold text-xs sm:text-sm px-4 py-1.5 rounded-full mb-2 border border-emerald-300">
+        ✨ Petualangan Edukatif Kisah Hijrah Nabi Muhammad SAW ✨
+      </div>
+      <h2 class="font-display text-3xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-teal-600 to-amber-500">
+        Siap Balapan Menuju Madinah?
+      </h2>
+      <p class="text-slate-600 text-sm sm:text-base mt-1">Isi data dirimu, pilih mobil favorit, dan jawab soal PAI untuk mengaktifkan Turbo!</p>
+    </div>
+
+    <!-- Pesan Error Validasi -->
+    <div id="loginError" class="hidden mb-4 bg-rose-100 border-2 border-rose-400 text-rose-800 px-4 py-2.5 rounded-2xl text-sm font-bold text-center"></div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <!-- Kolom Kiri: Data Siswa & Mode -->
+      <div class="space-y-4">
+        <!-- Mode Permainan -->
+        <div class="bg-sky-50 p-4 rounded-2xl border-2 border-sky-200">
+          <label class="block font-display font-bold text-sky-900 mb-2 text-sm sm:text-base">🎮 Pilih Mode Permainan</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="mode1Btn" onclick="selectMode(1)" class="btn-3d bg-emerald-500 text-white font-display font-bold py-3 px-2 rounded-xl text-sm border-2 border-emerald-700 flex flex-col items-center">
+              <span class="text-2xl mb-1">🏎️</span>
+              <span>1 Pemain</span>
+              <span class="text-[11px] font-normal opacity-90">Balap Solo vs AI</span>
+            </button>
+            <button type="button" id="mode2Btn" onclick="selectMode(2)" class="btn-3d bg-white text-slate-700 font-display font-bold py-3 px-2 rounded-xl text-sm border-2 border-slate-300 flex flex-col items-center hover:bg-amber-50">
+              <span class="text-2xl mb-1">🏁</span>
+              <span>2 Pemain</span>
+              <span class="text-[11px] font-normal opacity-80">Balap Bersama</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Input Nama & Kelas -->
+        <div class="bg-amber-50 p-4 rounded-2xl border-2 border-amber-200 space-y-3">
+          <div>
+            <label for="inputName1" class="block font-display font-bold text-amber-900 text-sm mb-1">👤 Nama Siswa (Pemain 1)</label>
+            <input id="inputName1" type="text" maxlength="20" placeholder="Contoh: Ahmad" class="w-full px-4 py-2.5 rounded-xl border-2 border-amber-300 focus:border-emerald-500 focus:outline-none font-bold text-slate-800 bg-white" />
+          </div>
+          <div id="p2NameWrap" class="hidden">
+            <label for="inputName2" class="block font-display font-bold text-amber-900 text-sm mb-1">👤 Nama Pemain 2</label>
+            <input id="inputName2" type="text" maxlength="20" placeholder="Contoh: Fatimah" class="w-full px-4 py-2.5 rounded-xl border-2 border-amber-300 focus:border-emerald-500 focus:outline-none font-bold text-slate-800 bg-white" />
+          </div>
+          <div>
+            <label for="inputClass" class="block font-display font-bold text-amber-900 text-sm mb-1">🏫 Kelas</label>
+            <input id="inputClass" type="text" maxlength="10" placeholder="Contoh: 4A atau 4B" class="w-full px-4 py-2.5 rounded-xl border-2 border-amber-300 focus:border-emerald-500 focus:outline-none font-bold text-slate-800 bg-white" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Kolom Kanan: Warna Mobil & Level Kesulitan -->
+      <div class="space-y-4">
+        <!-- Warna Mobil -->
+        <div class="bg-emerald-50 p-4 rounded-2xl border-2 border-emerald-200">
+          <label class="block font-display font-bold text-emerald-900 mb-2 text-sm sm:text-base">🎨 Pilih Warna Mobil (Pemain 1)</label>
+          <div id="carColors1" class="grid grid-cols-5 gap-2"></div>
+          <div id="p2ColorWrap" class="hidden mt-3 pt-3 border-t border-emerald-200">
+            <label class="block font-display font-bold text-emerald-900 mb-2 text-sm">🎨 Warna Mobil (Pemain 2)</label>
+            <div id="carColors2" class="grid grid-cols-5 gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Level Kesulitan -->
+        <div class="bg-purple-50 p-4 rounded-2xl border-2 border-purple-200">
+          <label class="block font-display font-bold text-purple-900 mb-2 text-sm sm:text-base">⭐ Pilih Level Kesulitan</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" id="lvlEasy" onclick="selectLevel('mudah')" class="btn-3d bg-emerald-500 text-white font-display font-bold py-2.5 px-2 rounded-xl text-xs sm:text-sm border-2 border-emerald-700">
+              🌱 Mudah<br><span class="text-[10px] font-normal">25 dtk • Pemula</span>
+            </button>
+            <button type="button" id="lvlMedium" onclick="selectLevel('sedang')" class="btn-3d bg-white text-slate-700 font-display font-bold py-2.5 px-2 rounded-xl text-xs sm:text-sm border-2 border-slate-300">
+              ⚡ Sedang<br><span class="text-[10px] font-normal">18 dtk • Pelajar</span>
+            </button>
+            <button type="button" id="lvlHard" onclick="selectLevel('sulit')" class="btn-3d bg-white text-slate-700 font-display font-bold py-2.5 px-2 rounded-xl text-xs sm:text-sm border-2 border-slate-300">
+              🔥 Sulit<br><span class="text-[10px] font-normal">12 dtk • Juara</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tombol Aksi -->
+    <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+      <button onclick="startGame()" class="btn-3d w-full sm:w-auto bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-display text-xl font-bold px-10 py-4 rounded-2xl border-2 border-emerald-700 flex items-center justify-center gap-2">
+        <span>🚀</span> Mulai Balapan!
+      </button>
+      <button onclick="openLeaderboard()" class="btn-3d w-full sm:w-auto bg-amber-400 hover:bg-amber-500 text-amber-950 font-display text-lg font-bold px-6 py-4 rounded-2xl border-2 border-amber-600 flex items-center justify-center gap-2">
+        <span>🏆</span> Papan Skor Kelas
+      </button>
+    </div>
+  </main>
+
+  <!-- ==================== SCREEN 2: GAMEPLAY 1 PEMAIN ==================== -->
+  <section id="screenGame1P" class="hidden w-full max-w-5xl flex-1 flex flex-col gap-2.5">
+    <!-- HUD 1P -->
+    <div class="bg-white/90 backdrop-blur rounded-2xl p-3 shadow-md border-2 border-amber-300 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="bg-emerald-100 text-emerald-900 font-display font-bold px-3 py-1 rounded-xl text-sm">
+          👤 <span id="hud1Name">-</span> (<span id="hud1Class">-</span>)
+        </div>
+        <div class="bg-amber-100 text-amber-900 font-display font-bold px-3 py-1 rounded-xl text-sm">
+          ⭐ Skor: <span id="hud1Score">0</span>
+        </div>
+        <div class="bg-sky-100 text-sky-900 font-display font-bold px-3 py-1 rounded-xl text-xs sm:text-sm">
+          📚 Benar: <span id="hud1Correct">0</span>
+        </div>
+      </div>
+      <!-- Peta Progres Perjalanan -->
+      <div class="w-full sm:w-auto sm:min-w-[300px] flex-1 max-w-md">
+        <div class="flex justify-between text-[10px] sm:text-xs font-bold text-slate-600 mb-1">
+          <span>🕋 Makkah</span>
+          <span>⛰️ Gua Tsur</span>
+          <span>🕌 Quba</span>
+          <span>🌟 Madinah</span>
+        </div>
+        <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden border border-slate-300 relative">
+          <div id="prog1Player" class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-200" style="width: 0%"></div>
+          <div id="prog1AI" class="absolute top-0 bottom-0 w-2 bg-rose-500 rounded-full transition-all duration-200" style="left: 0%" title="Lawan AI"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Area Canvas 1P -->
+    <div class="relative w-full flex-1 min-h-[360px] sm:min-h-[430px] bg-sky-300 rounded-3xl overflow-hidden shadow-2xl border-4 border-amber-400">
+      <canvas id="canvas1P"></canvas>
+
+      <!-- Overlay Hitung Mundur -->
+      <div id="countdownOverlay1P" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-20">
+        <div id="countdownText1P" class="font-display text-7xl sm:text-8xl font-bold text-amber-300 drop-shadow-lg animate-pop">3</div>
+      </div>
+
+      <!-- Toast Turbo / Feedback -->
+      <div id="toast1P" class="hidden absolute top-4 left-1/2 -translate-x-1/2 bg-gradient-to-r from-amber-400 to-orange-500 text-white font-display font-bold px-5 py-2 rounded-full shadow-xl border-2 border-white text-base sm:text-lg z-20">
+        🔥 TURBO BOOST!
+      </div>
+    </div>
+
+    <!-- Kontrol Sentuh Besar untuk HP / Tablet / Papan Interaktif -->
+    <div class="flex items-center justify-center gap-6 py-1">
+      <button id="btnLeft1P" onpointerdown="movePlayer1P(-1)" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-display font-bold text-2xl sm:text-3xl w-32 sm:w-44 py-3.5 rounded-2xl border-2 border-sky-700 flex items-center justify-center gap-2">
+        ⬅️ <span class="text-base sm:text-lg">Kiri</span>
+      </button>
+      <div class="hidden sm:block text-center text-xs font-bold text-slate-700 bg-white/80 px-3 py-2 rounded-xl border border-amber-300">
+        ⌨️ Panah Kiri/Kanan atau A/D<br>👆 Tap jalur atau geser layar
+      </div>
+      <button id="btnRight1P" onpointerdown="movePlayer1P(1)" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-display font-bold text-2xl sm:text-3xl w-32 sm:w-44 py-3.5 rounded-2xl border-2 border-sky-700 flex items-center justify-center gap-2">
+        <span class="text-base sm:text-lg">Kanan</span> ➡️
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 3: GAMEPLAY 2 PEMAIN (BALAP BERSAMA) ==================== -->
+  <section id="screenGame2P" class="hidden w-full max-w-6xl flex-1 flex flex-col gap-2.5">
+    <!-- HUD 2P -->
+    <div class="bg-white/90 backdrop-blur rounded-2xl p-2.5 sm:p-3 shadow-md border-2 border-amber-300 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 bg-emerald-100 text-emerald-900 font-display font-bold px-3 py-1.5 rounded-xl text-sm">
+        <span>🏎️ P1: <span id="hud2P1Name">P1</span></span>
+        <span class="bg-emerald-600 text-white px-2 py-0.5 rounded-lg" id="hud2P1Score">0</span>
+      </div>
+      <div class="text-center font-display font-bold text-amber-800 text-xs sm:text-sm">
+        🕋 Makkah ➔ ⛰️ Gua Tsur ➔ 🕌 Quba ➔ 🌟 Madinah
+      </div>
+      <div class="flex items-center gap-2 bg-sky-100 text-sky-900 font-display font-bold px-3 py-1.5 rounded-xl text-sm">
+        <span>🏎️ P2: <span id="hud2P2Name">P2</span></span>
+        <span class="bg-sky-600 text-white px-2 py-0.5 rounded-lg" id="hud2P2Score">0</span>
+      </div>
+    </div>
+
+    <!-- Lintasan Dual-Track 2P -->
+    <div class="relative w-full h-44 sm:h-52 bg-sky-300 rounded-3xl overflow-hidden shadow-xl border-4 border-amber-400">
+      <canvas id="canvas2P"></canvas>
+      <div id="countdownOverlay2P" class="hidden absolute inset-0 bg-slate-900/50 flex items-center justify-center z-20">
+        <div id="countdownText2P" class="font-display text-6xl sm:text-7xl font-bold text-amber-300 drop-shadow-lg animate-pop">3</div>
+      </div>
+    </div>
+
+    <!-- Panel Kuis Interaktif 2P -->
+    <div class="bg-white/95 backdrop-blur rounded-3xl p-4 sm:p-5 shadow-2xl border-4 border-emerald-400 flex-1 flex flex-col justify-between">
+      <!-- Header Soal & Timer -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="bg-amber-100 text-amber-900 font-display font-bold px-3 py-1 rounded-full text-xs sm:text-sm">
+            Soal <span id="q2PNum">1</span> / <span id="q2PTotal">10</span>
+          </span>
+          <span id="q2PTimerText" class="font-display font-bold text-rose-600 text-sm sm:text-base">⏱️ 20 dtk</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mb-3">
+          <div id="q2PTimerBar" class="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 transition-all duration-100" style="width: 100%"></div>
+        </div>
+        <h3 id="q2PText" class="font-display text-lg sm:text-2xl font-bold text-slate-800 text-center leading-snug mb-3">
+          Memuat soal...
+        </h3>
+        <!-- Pilihan Teks Soal -->
+        <div id="q2POptionsPreview" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4 text-sm sm:text-base font-bold text-slate-700"></div>
+      </div>
+
+      <!-- Feedback Hikmah 2P -->
+      <div id="q2PFeedback" class="hidden mb-3 p-3 rounded-2xl bg-emerald-50 border-2 border-emerald-400 text-center">
+        <p id="q2PFeedbackTitle" class="font-display font-bold text-base sm:text-lg text-emerald-800"></p>
+        <p id="q2PFeedbackExp" class="text-xs sm:text-sm text-slate-700 mt-1"></p>
+      </div>
+
+      <!-- Tombol Jawab Kiri (P1) & Kanan (P2) -->
+      <div class="grid grid-cols-2 gap-3 sm:gap-6">
+        <!-- Panel P1 -->
+        <div class="bg-emerald-50 p-3 rounded-2xl border-2 border-emerald-300">
+          <div class="text-center font-display font-bold text-emerald-900 text-xs sm:text-sm mb-2">
+            🏎️ <span id="btnLabelP1">Pemain 1</span> <span class="hidden md:inline text-[11px] text-emerald-700">(Q/W/E/R atau 1-4)</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="answer2P(1, 0)" class="p1-opt btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-xl sm:text-2xl py-3 sm:py-4 rounded-xl border-2 border-emerald-700">A</button>
+            <button onclick="answer2P(1, 1)" class="p1-opt btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-xl sm:text-2xl py-3 sm:py-4 rounded-xl border-2 border-emerald-700">B</button>
+            <button onclick="answer2P(1, 2)" class="p1-opt btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-xl sm:text-2xl py-3 sm:py-4 rounded-xl border-2 border-emerald-700">C</button>
+            <button onclick="answer2P(1, 3)" class="p1-opt btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-xl sm:text-2xl py-3 sm:py-4 rounded-xl border-2 border-emerald-700">D</button>
+          </div>
+        </div>
+
+        <!-- Panel P2 -->
+        <div class="bg-sky-50 p-3 rounded-2xl border-2 border-sky-300">
+          <div class="text-center font-display font-bold text-sky-900 text-xs sm:text-sm mb-2">
+            🏎️ <span id="btnLabelP2">Pemain 2</span> <span class="hidden md:inline text-[11px] text-sky-700">(U/I/O/P atau 7-0)</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="answer2P(2, 0)" class="p2-opt btn-3d bg-sky-500 hover:bg-sky-600 text-white font-display font-bold text-xl sm:text-2xl py-3 sm:py-4 rounded-xl border-2 border-sky-700">A</button>
+            <button onclick="answer2P(2, 1)" class="p2-opt btn-3d bg-sky-500 hover:bg-sky-600 text-white font-display font-bold text-xl sm:text-2xl py-3 sm:py-4 rounded-xl border-2 border-sky-700">B</button>
+            <button onclick="answer2P(2, 2)" class="p2-opt btn-3d bg-sky-500 hover:bg-sky-600 text-white font-display font-bold text-xl sm:text-2xl py-3 sm:py-4 rounded-xl border-2 border-sky-700">C</button>
+            <button onclick="answer2P(2, 3)" class="p2-opt btn-3d bg-sky-500 hover:bg-sky-600 text-white font-display font-bold text-xl sm:text-2xl py-3 sm:py-4 rounded-xl border-2 border-sky-700">D</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODAL KUIS 1 PEMAIN ==================== -->
+  <div id="modalQuiz1P" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 z-40">
+    <div class="bg-white w-full max-w-2xl rounded-3xl p-5 sm:p-7 shadow-2xl border-4 border-amber-400 animate-pop">
+      <div class="flex items-center justify-between mb-2">
+        <span class="bg-emerald-100 text-emerald-800 font-display font-bold px-3.5 py-1 rounded-full text-xs sm:text-sm">
+          ⚡ GERBANG KUIS TURBO
+        </span>
+        <span id="q1PTimerText" class="font-display font-bold text-rose-600 text-base">⏱️ 20 dtk</span>
+      </div>
+      <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden mb-4">
+        <div id="q1PTimerBar" class="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 transition-all duration-100" style="width: 100%"></div>
+      </div>
+
+      <h3 id="q1PText" class="font-display text-xl sm:text-2xl font-bold text-slate-800 mb-4 leading-snug"></h3>
+
+      <div id="q1POptions" class="grid grid-cols-1 gap-2.5"></div>
+
+      <!-- Feedback Hikmah -->
+      <div id="q1PFeedback" class="hidden mt-4 p-4 rounded-2xl border-2">
+        <p id="q1PFeedbackTitle" class="font-display font-bold text-lg"></p>
+        <p id="q1PFeedbackExp" class="text-sm text-slate-700 mt-1"></p>
+        <button onclick="closeQuiz1P()" class="btn-3d mt-3 w-full bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold py-3 rounded-xl text-base">
+          Lanjut Balapan! 🏎️💨
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 4: HALAMAN HASIL ==================== -->
+  <section id="screenResult" class="hidden w-full max-w-2xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-4 border-amber-400 p-6 sm:p-8 my-auto text-center animate-pop relative overflow-hidden">
+    <canvas id="confettiCanvas" class="pointer-events-none absolute inset-0 w-full h-full"></canvas>
+    <div class="relative z-10">
+      <div class="text-6xl sm:text-7xl mb-2 animate-float" id="resTrophy">🏆</div>
+      <div class="text-3xl sm:text-4xl mb-2" id="resStars">⭐⭐⭐</div>
+      <h2 id="resTitle" class="font-display text-2xl sm:text-3xl font-bold text-emerald-800">Alhamdulillah, Sampai di Madinah!</h2>
+      <p id="resSubtitle" class="text-slate-600 font-bold text-sm sm:text-base mt-1"></p>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 my-5">
+        <div class="bg-amber-50 p-3 rounded-2xl border-2 border-amber-200">
+          <div class="text-xs font-bold text-amber-700">Total Skor</div>
+          <div id="resScore" class="font-display text-2xl font-bold text-amber-900">0</div>
+        </div>
+        <div class="bg-emerald-50 p-3 rounded-2xl border-2 border-emerald-200">
+          <div class="text-xs font-bold text-emerald-700">Jawaban Benar</div>
+          <div id="resCorrect" class="font-display text-2xl font-bold text-emerald-900">0</div>
+        </div>
+        <div class="col-span-2 sm:col-span-1 bg-sky-50 p-3 rounded-2xl border-2 border-sky-200">
+          <div class="text-xs font-bold text-sky-700">Level</div>
+          <div id="resLevel" class="font-display text-xl font-bold text-sky-900 capitalize">Mudah</div>
+        </div>
+      </div>
+
+      <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 mb-6 text-left">
+        <div class="font-display font-bold text-emerald-800 text-sm mb-1">💡 Hikmah Kisah Hijrah:</div>
+        <p id="resHikmah" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button onclick="replayGame()" class="btn-3d w-full sm:w-auto bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold px-6 py-3 rounded-2xl border-2 border-emerald-700">
+          🔄 Main Lagi
+        </button>
+        <button onclick="openLeaderboard()" class="btn-3d w-full sm:w-auto bg-amber-400 hover:bg-amber-500 text-amber-950 font-display font-bold px-6 py-3 rounded-2xl border-2 border-amber-600">
+          🏆 Papan Skor
+        </button>
+        <button onclick="goHome()" class="btn-3d w-full sm:w-auto bg-sky-500 hover:bg-sky-600 text-white font-display font-bold px-6 py-3 rounded-2xl border-2 border-sky-700">
+          🏠 Ganti Level / Login
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODAL PAPAN SKOR KELAS ==================== -->
+  <div id="modalLeaderboard" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 z-50">
+    <div class="bg-white w-full max-w-2xl rounded-3xl p-5 sm:p-6 shadow-2xl border-4 border-amber-400 animate-pop max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display text-2xl font-bold text-amber-900 flex items-center gap-2">🏆 Papan Skor Kelas</h3>
+        <button onclick="closeLeaderboard()" class="btn-3d bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold w-9 h-9 rounded-xl">✕</button>
+      </div>
+      <div class="overflow-y-auto flex-1 pr-1">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-amber-100 text-amber-900 font-display text-xs sm:text-sm">
+              <th class="p-2.5 rounded-l-xl">#</th>
+              <th class="p-2.5">Nama</th>
+              <th class="p-2.5">Kelas</th>
+              <th class="p-2.5">Level</th>
+              <th class="p-2.5 rounded-r-xl text-right">Skor</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody" class="text-sm font-bold text-slate-700 divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+      <div class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between">
+        <button id="btnClearScores" onclick="askClearScores()" class="text-xs font-bold text-rose-600 hover:underline">🗑️ Hapus Semua Skor</button>
+        <div id="confirmClearWrap" class="hidden flex items-center gap-2">
+          <span class="text-xs font-bold text-rose-700">Yakin hapus?</span>
+          <button onclick="clearScoresConfirmed()" class="bg-rose-500 text-white text-xs font-bold px-3 py-1 rounded-lg">Ya</button>
+          <button onclick="cancelClearScores()" class="bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1 rounded-lg">Batal</button>
+        </div>
+        <button onclick="closeLeaderboard()" class="btn-3d bg-emerald-500 text-white font-display font-bold px-5 py-2 rounded-xl text-sm">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KONFIRMASI KELUAR ==================== -->
+  <div id="modalConfirmHome" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-white max-w-sm w-full rounded-3xl p-6 text-center shadow-2xl border-4 border-amber-400 animate-pop">
+      <div class="text-4xl mb-2">🏠</div>
+      <h3 class="font-display text-xl font-bold text-slate-800 mb-2">Kembali ke Halaman Login?</h3>
+      <p class="text-sm text-slate-600 mb-5">Progres balapan saat ini akan dihentikan.</p>
+      <div class="flex gap-3 justify-center">
+        <button onclick="closeConfirmHome()" class="btn-3d flex-1 bg-slate-200 text-slate-800 font-display font-bold py-2.5 rounded-xl">Batal</button>
+        <button onclick="goHome()" class="btn-3d flex-1 bg-rose-500 text-white font-display font-bold py-2.5 rounded-xl">Ya, Keluar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="w-full text-center text-xs font-bold text-amber-950/80 mt-2 pb-1">
+    Balap Hijrah • Media Pembelajaran Interaktif PAI Kelas 4 SD
+  </footer>
+
+  <!-- ==================== JAVASCRIPT GAME ENGINE ==================== -->
+  <script>
+    /* =========================================================================
+       1. WEB AUDIO API - EFEK SUARA TANPA FILE EKSTERNAL
+       ========================================================================= */
+    const AudioEngine = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+      playTone(freq, type, duration, vol = 0.15, slideTo = null) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, this.ctx.currentTime + duration);
+        }
+        gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + duration);
+      },
+      click() { this.playTone(520, 'sine', 0.08, 0.12, 680); },
+      countdown(isGo) {
+        if (isGo) {
+          this.playTone(880, 'triangle', 0.35, 0.2, 1100);
+        } else {
+          this.playTone(440, 'triangle', 0.18, 0.16);
+        }
+      },
+      star() {
+        this.playTone(784, 'sine', 0.1, 0.14);
+        setTimeout(() => this.playTone(1046, 'sine', 0.15, 0.14), 70);
+      },
+      crash() {
+        this.playTone(150, 'sawtooth', 0.28, 0.18, 55);
+      },
+      turbo() {
+        this.playTone(523, 'triangle', 0.12, 0.16);
+        setTimeout(() => this.playTone(659, 'triangle', 0.12, 0.16), 90);
+        setTimeout(() => this.playTone(784, 'triangle', 0.14, 0.18), 180);
+        setTimeout(() => this.playTone(1046, 'sawtooth', 0.3, 0.12, 1400), 270);
+      },
+      wrong() {
+        this.playTone(300, 'sawtooth', 0.16, 0.14, 220);
+        setTimeout(() => this.playTone(220, 'sawtooth', 0.22, 0.14, 160), 150);
+      },
+      victory() {
+        const notes = [523, 659, 784, 1046, 784, 1046];
+        const times = [0, 120, 240, 360, 520, 660];
+        notes.forEach((n, i) => {
+          setTimeout(() => this.playTone(n, 'triangle', i === notes.length - 1 ? 0.5 : 0.16, 0.18), times[i]);
+        });
+      }
+    };
+
+    function toggleMute() {
+      AudioEngine.muted = !AudioEngine.muted;
+      document.getElementById('muteIcon').textContent = AudioEngine.muted ? '🔇' : '🔊';
+      if (!AudioEngine.muted) AudioEngine.click();
+    }
+
+    /* =========================================================================
+       2. BANK SOAL PAI KELAS 4 SD (30 SOAL: 10 MUDAH, 10 SEDANG, 10 SULIT)
+       ========================================================================= */
+    const QUESTION_BANK = {
+      mudah: [
+        {
+          q: "Apa arti kata 'Hijrah' secara bahasa?",
+          opts: ["Berperang", "Berpindah dari satu tempat ke tempat lain", "Berdagang di pasar", "Membangun rumah"],
+          ans: 1,
+          exp: "Hijrah berarti berpindah. Nabi Muhammad SAW berpindah dari Makkah ke Madinah untuk menyelamatkan dakwah Islam."
+        },
+        {
+          q: "Nabi Muhammad SAW melakukan hijrah dari kota Makkah menuju kota...",
+          opts: ["Thaif", "Yaman", "Madinah", "Mesir"],
+          ans: 2,
+          exp: "Nabi Muhammad SAW hijrah ke Madinah (yang sebelumnya bernama Yatsrib) atas perintah Allah SWT."
+        },
+        {
+          q: "Siapakah sahabat setia yang menemani Nabi Muhammad SAW dalam perjalanan hijrah ke Madinah?",
+          opts: ["Umar bin Khattab", "Abu Bakar Ash-Shiddiq", "Utsman bin Affan", "Bilal bin Rabah"],
+          ans: 1,
+          exp: "Abu Bakar Ash-Shiddiq adalah sahabat yang sangat setia menemani Rasulullah SAW sepanjang perjalanan hijrah."
+        },
+        {
+          q: "Mengapa Nabi Muhammad SAW dan kaum muslimin melakukan hijrah ke Madinah?",
+          opts: ["Karena perintah Allah SWT dan menghindari siksaan kaum Quraisy", "Karena ingin berwisata", "Karena Makkah kebanjiran", "Karena mencari harta karun"],
+          ans: 0,
+          exp: "Hijrah dilakukan atas perintah Allah SWT karena tekanan dan siksaan kaum kafir Quraisy di Makkah semakin berat."
+        },
+        {
+          q: "Sebelum bernama Madinah, kota tujuan hijrah Nabi Muhammad SAW bernama...",
+          opts: ["Jeddah", "Yatsrib", "Syam", "Kufah"],
+          ans: 1,
+          exp: "Nama kota Madinah sebelum kedatangan Rasulullah SAW adalah Yatsrib."
+        },
+        {
+          q: "Di gua manakah Nabi Muhammad SAW dan Abu Bakar bersembunyi saat dikejar kaum kafir Quraisy?",
+          opts: ["Gua Hira", "Gua Tsur", "Gua Uhud", "Gua Kahfi"],
+          ans: 1,
+          exp: "Nabi Muhammad SAW dan Abu Bakar bersembunyi di Gua Tsur selama tiga malam."
+        },
+        {
+          q: "Hewan apakah yang membuat sarang di mulut Gua Tsur atas izin Allah SWT untuk melindungi Nabi?",
+          opts: ["Lebah dan semut", "Laba-laba dan burung merpati", "Kucing dan anjing", "Unta dan kuda"],
+          ans: 1,
+          exp: "Allah SWT menolong Nabi dengan mengirim laba-laba yang membuat jaring dan merpati yang bertelur di mulut Gua Tsur."
+        },
+        {
+          q: "Kaum muslimin yang berpindah (hijrah) dari Makkah ke Madinah disebut kaum...",
+          opts: ["Anshar", "Muhajirin", "Quraisy", "Badui"],
+          ans: 1,
+          exp: "Kaum Muhajirin adalah kaum muslimin dari Makkah yang ikut berhijrah ke Madinah."
+        },
+        {
+          q: "Penduduk asli Madinah yang menyambut dan menolong kaum Muhajirin disebut kaum...",
+          opts: ["Muhajirin", "Anshar", "Khazraj saja", "Quraizhah"],
+          ans: 1,
+          exp: "Kaum Anshar artinya para penolong, yaitu penduduk Madinah yang dengan tulus menolong Nabi dan kaum Muhajirin."
+        },
+        {
+          q: "Masjid pertama yang dibangun oleh Nabi Muhammad SAW saat tiba di pinggiran Madinah adalah...",
+          opts: ["Masjidil Haram", "Masjid Quba", "Masjidil Aqsa", "Masjid Istiqlal"],
+          ans: 1,
+          exp: "Masjid Quba adalah masjid pertama yang dibangun Rasulullah SAW dalam sejarah Islam."
+        }
+      ],
+      sedang: [
+        {
+          q: "Siapakah sahabat yang berani menggantikan Nabi Muhammad SAW tidur di tempat tidurnya pada malam hijrah?",
+          opts: ["Zaid bin Haritsah", "Ali bin Abi Thalib", "Khalid bin Walid", "Sa'ad bin Abi Waqqash"],
+          ans: 1,
+          exp: "Ali bin Abi Thalib dengan berani tidur di ranjang Nabi menggunakan selimut beliau untuk mengelabui pengepung Quraisy."
+        },
+        {
+          q: "Siapakah putri Abu Bakar yang bertugas mengantarkan makanan ke Gua Tsur hingga dijuluki 'Dzatun Nithaqain'?",
+          opts: ["Aisyah binti Abu Bakar", "Asma binti Abu Bakar", "Fatimah Az-Zahra", "Khadijah"],
+          ans: 1,
+          exp: "Asma binti Abu Bakar membelah ikat pinggangnya menjadi dua untuk mengikat bekal makanan, sehingga dijuluki Dzatun Nithaqain."
+        },
+        {
+          q: "Siapakah penunjuk jalan ahli yang disewa Nabi Muhammad SAW untuk melewati rute rahasia menuju Madinah?",
+          opts: ["Abdullah bin Uraiqith", "Amir bin Fuhairah", "Suraqah bin Malik", "Abdullah bin Mas'ud"],
+          ans: 0,
+          exp: "Abdullah bin Uraiqith adalah penunjuk jalan yang sangat jujur dan hafal rute gurun yang aman dari kejaran Quraisy."
+        },
+        {
+          q: "Apa tugas Amir bin Fuhairah selama Nabi Muhammad SAW dan Abu Bakar bersembunyi di Gua Tsur?",
+          opts: ["Menjadi penunjuk jalan", "Menggembalakan kambing untuk menghapus jejak kaki dan memberi susu", "Menjaga rumah Nabi di Makkah", "Membuat kapal laut"],
+          ans: 1,
+          exp: "Amir bin Fuhairah menggiring kambingnya melewati jejak kaki agar kaum Quraisy tidak bisa melacak Gua Tsur."
+        },
+        {
+          q: "Siapakah putra Abu Bakar yang bertugas memata-matai rencana kaum Quraisy di siang hari lalu melaporkannya ke Gua Tsur?",
+          opts: ["Abdurrahman bin Abu Bakar", "Abdullah bin Abu Bakar", "Muhammad bin Abu Bakar", "Umar bin Abu Bakar"],
+          ans: 1,
+          exp: "Abdullah bin Abu Bakar adalah pemuda cerdas yang mengumpulkan informasi di Makkah dan melaporkannya pada malam hari."
+        },
+        {
+          q: "Perjanjian kesetiaan penduduk Yatsrib (Madinah) kepada Nabi Muhammad SAW sebelum hijrah disebut...",
+          opts: ["Perjanjian Hudaibiyah", "Baiat Aqabah", "Piagam Makkah", "Perjanjian Thaif"],
+          ans: 1,
+          exp: "Baiat Aqabah (I dan II) adalah ikrar setia penduduk Yatsrib untuk beriman dan melindungi Rasulullah SAW."
+        },
+        {
+          q: "Syair penyambutan yang dinyanyikan penduduk Madinah dengan gembira saat Nabi Muhammad SAW tiba adalah...",
+          opts: ["Shalawat Badar", "Thala'al Badru 'Alaina", "Ya Nabi Salam 'Alaika", "Qasidah Burdah"],
+          ans: 1,
+          exp: "Penduduk Madinah menyambut Nabi dengan penuh suka cita sambil melantunkan 'Thala'al Badru 'Alaina'."
+        },
+        {
+          q: "Setelah membangun Masjid Quba, masjid besar yang dibangun Nabi Muhammad SAW di pusat kota Madinah adalah...",
+          opts: ["Masjidil Haram", "Masjid Nabawi", "Masjid Qiblatain", "Masjid Agung"],
+          ans: 1,
+          exp: "Masjid Nabawi dibangun sebagai pusat ibadah, pendidikan, dan musyawarah umat Islam di Madinah."
+        },
+        {
+          q: "Kapan Nabi Muhammad SAW mulai keluar dari rumahnya untuk berangkat hijrah bersama Abu Bakar?",
+          opts: ["Siang hari yang terik", "Malam hari saat pengepung Quraisy tertidur", "Pagi hari saat pasar ramai", "Sore hari sebelum maghrib"],
+          ans: 1,
+          exp: "Nabi keluar pada malam hari sambil membaca surah Yasin ayat 9, dan Allah membuat para pengepung tidak dapat melihat beliau."
+        },
+        {
+          q: "Langkah pertama yang dilakukan Nabi Muhammad SAW untuk mempererat hubungan kaum Muhajirin dan Anshar adalah...",
+          opts: ["Mempersaudarakan kaum Muhajirin dan Anshar", "Membagi mereka ke kota berbeda", "Membuat lomba lari", "Membangun tembok pemisah"],
+          ans: 0,
+          exp: "Rasulullah SAW mempersaudarakan kaum Muhajirin dan Anshar sehingga tercipta persatuan dan saling tolong-menolong."
+        }
+      ],
+      sulit: [
+        {
+          q: "Mengapa Nabi Muhammad SAW memilih bersembunyi di Gua Tsur yang terletak di arah selatan Makkah, padahal Madinah ada di utara?",
+          opts: ["Karena tersesat di gurun", "Strategi cerdas untuk mengelabui pengejar kaum Quraisy", "Karena Gua Tsur lebih dekat ke laut", "Karena unta Nabi lelah"],
+          ans: 1,
+          exp: "Memilih arah selatan (Gua Tsur) adalah strategi luar biasa agar kaum Quraisy yang mencari ke arah utara tidak menemukan beliau."
+        },
+        {
+          q: "Apa nama perjanjian tertulis yang dibuat Nabi Muhammad SAW di Madinah untuk mengatur kerukunan antar umat beragama?",
+          opts: ["Piagam Madinah", "Perjanjian Aqabah", "Piagam Makkah", "Hukum Quraisy"],
+          ans: 0,
+          exp: "Piagam Madinah adalah konstitusi pertama yang menjamin kebebasan beragama, keadilan, dan persatuan penduduk Madinah."
+        },
+        {
+          q: "Apa yang diucapkan Nabi Muhammad SAW kepada Abu Bakar saat merasa cemas di dalam Gua Tsur (QS. At-Taubah: 40)?",
+          opts: ["Kita harus segera lari", "Janganlah engkau bersedih, sesungguhnya Allah bersama kita", "Mari kita menyerah saja", "Tunggulah sampai pagi"],
+          ans: 1,
+          exp: "'La tahzan innallaha ma'ana' (Jangan bersedih, sesungguhnya Allah bersama kita) menunjukkan tawakal Nabi yang sangat tinggi."
+        },
+        {
+          q: "Peristiwa hijrah Nabi Muhammad SAW ke Madinah kemudian ditetapkan oleh Khalifah Umar bin Khattab sebagai awal...",
+          opts: ["Tahun Masehi", "Kalender Hijriah (Tahun Baru Islam)", "Bulan Ramadhan", "Hari Raya Idul Adha"],
+          ans: 1,
+          exp: "Hijrah menjadi tonggak kebangkitan Islam sehingga dijadikan awal perhitungan kalender Hijriah."
+        },
+        {
+          q: "Bagaimana cara Nabi Muhammad SAW menentukan lokasi pembangunan Masjid Nabawi di Madinah?",
+          opts: ["Membeli tanah di puncak gunung", "Membiarkan untanya (Al-Qashwa) berjalan hingga berhenti sendiri", "Mengundi nama para sahabat", "Memilih rumah yang paling besar"],
+          ans: 1,
+          exp: "Agar tidak ada penduduk yang merasa iri, Nabi membiarkan untanya Al-Qashwa berhenti di tanah milik dua anak yatim (Sahl dan Suhail) lalu membelinya."
+        },
+        {
+          q: "Sikap keteladanan apa yang dapat kita tiru dari Ali bin Abi Thalib dalam peristiwa hijrah?",
+          opts: ["Suka tidur larut malam", "Keberanian, kesetiaan, dan amanah mengembalikan barang titipan warga Makkah", "Keahlian menunggang unta", "Kecepatan berlari"],
+          ans: 1,
+          exp: "Selain berani menggantikan Nabi, Ali juga diberi amanah mengembalikan seluruh barang titipan penduduk Makkah yang dititipkan kepada Nabi."
+        },
+        {
+          q: "Apa pelajaran penting dari kerja sama Abu Bakar, Asma, Abdullah, dan Amir bin Fuhairah saat hijrah?",
+          opts: ["Hanya orang dewasa yang bisa membantu", "Keberhasilan butuh perencanaan matang, kerja sama tim, dan tawakal", "Kita tidak perlu bantuan orang lain", "Perjalanan jauh harus dilakukan sendiri"],
+          ans: 1,
+          exp: "Kisah hijrah mengajarkan bahwa usaha maksimal (ikhtiar), strategi, dan kerja sama tim harus selalu disertai tawakal kepada Allah SWT."
+        },
+        {
+          q: "Salah satu isi penting Piagam Madinah adalah...",
+          opts: ["Semua penduduk wajib memeluk agama yang sama secara paksa", "Setiap golongan bebas menjalankan agamanya dan wajib bersama menjaga keamanan Madinah", "Hanya kaum Muhajirin yang boleh berdagang", "Kaum Anshar tidak boleh berteman dengan Muhajirin"],
+          ans: 1,
+          exp: "Piagam Madinah mengajarkan toleransi, saling menghormati, dan gotong royong menjaga keamanan bersama."
+        },
+        {
+          q: "Dalam makna hijrah masa kini bagi siswa kelas 4 SD, contoh 'hijrah' yang tepat adalah...",
+          opts: ["Pindah sekolah setiap bulan", "Berubah dari malas belajar menjadi rajin, jujur, dan taat beribadah", "Pergi bermain jauh tanpa izin", "Membeli baju baru setiap hari"],
+          ans: 1,
+          exp: "Hijrah maknawi berarti meninggalkan sifat buruk menuju sifat yang lebih baik dan diridai Allah SWT."
+        },
+        {
+          q: "Apa bukti bahwa kaum Anshar memiliki sifat dermawan dan ikhlas saat menyambut kaum Muhajirin?",
+          opts: ["Mereka menyewakan rumah dengan harga mahal", "Mereka rela berbagi rumah, makanan, dan harta demi saudara seiman", "Mereka meminta imbalan emas", "Mereka membiarkan Muhajirin tinggal di gurun"],
+          ans: 1,
+          exp: "Kaum Anshar mencontohkan ukhuwah Islamiyah (persaudaraan Islam) yang luar biasa dengan tulus berbagi kepada kaum Muhajirin."
+        }
+      ]
+    };
+
+    const HIKMAH_LIST = [
+      "Hijrah mengajarkan kita untuk selalu berani berubah menjadi pribadi yang lebih baik, rajin belajar, dan taat kepada Allah SWT.",
+      "Seperti Rasulullah SAW dan Abu Bakar, kita harus selalu berusaha maksimal (ikhtiar), bekerja sama, dan bertawakal kepada Allah SWT.",
+      "Persaudaraan kaum Muhajirin dan Anshar mengajarkan kita untuk saling menolong, berbagi, dan hidup rukun dengan semua teman.",
+      "Ingat pesan Nabi di Gua Tsur: 'Jangan bersedih, sesungguhnya Allah bersama kita.' Tetap semangat dan pantang menyerah!"
+    ];
+
+    /* =========================================================================
+       3. STATE GLOBAL & PENGATURAN LOGIN
+       ========================================================================= */
+    const CAR_COLORS = [
+      { id: 'red', name: 'Merah', hex: '#ef4444', dark: '#991b1b' },
+      { id: 'blue', name: 'Biru', hex: '#3b82f6', dark: '#1e40af' },
+      { id: 'green', name: 'Hijau', hex: '#10b981', dark: '#065f46' },
+      { id: 'gold', name: 'Emas', hex: '#f59e0b', dark: '#92400e' },
+      { id: 'purple', name: 'Ungu', hex: '#a855f7', dark: '#6b21a8' }
+    ];
+
+    const LEVEL_CONFIG = {
+      mudah: { label: 'Mudah', time: 25, speed: 4.2, aiSpeed: 0.055, spawnRate: 95 },
+      sedang: { label: 'Sedang', time: 18, speed: 5.6, aiSpeed: 0.075, spawnRate: 78 },
+      sulit: { label: 'Sulit', time: 12, speed: 7.0, aiSpeed: 0.095, spawnRate: 62 }
+    };
+
+    let state = {
+      mode: 1, // 1 atau 2
+      level: 'mudah',
+      p1Name: '',
+      p2Name: '',
+      className: '',
+      p1Color: CAR_COLORS[0],
+      p2Color: CAR_COLORS[1],
+      activeScreen: 'login'
+    };
+
+    // Render pilihan warna mobil
+    function renderColorPickers() {
+      const c1 = document.getElementById('carColors1');
+      const c2 = document.getElementById('carColors2');
+      c1.innerHTML = '';
+      c2.innerHTML = '';
+
+      CAR_COLORS.forEach((col, idx) => {
+        const btn1 = document.createElement('button');
+        btn1.type = 'button';
+        btn1.onclick = () => { AudioEngine.click(); state.p1Color = col; renderColorPickers(); };
+        btn1.className = `h-11 rounded-xl border-4 transition-transform ${state.p1Color.id === col.id ? 'border-slate-900 scale-110 shadow-md' : 'border-white opacity-80 hover:opacity-100'}`;
+        btn1.style.backgroundColor = col.hex;
+        btn1.title = col.name;
+        c1.appendChild(btn1);
+
+        const btn2 = document.createElement('button');
+        btn2.type = 'button';
+        btn2.onclick = () => { AudioEngine.click(); state.p2Color = col; renderColorPickers(); };
+        btn2.className = `h-11 rounded-xl border-4 transition-transform ${state.p2Color.id === col.id ? 'border-slate-900 scale-110 shadow-md' : 'border-white opacity-80 hover:opacity-100'}`;
+        btn2.style.backgroundColor = col.hex;
+        btn2.title = col.name;
+        c2.appendChild(btn2);
+      });
+    }
+
+    function selectMode(m) {
+      AudioEngine.click();
+      state.mode = m;
+      const b1 = document.getElementById('mode1Btn');
+      const b2 = document.getElementById('mode2Btn');
+      const p2NameWrap = document.getElementById('p2NameWrap');
+      const p2ColorWrap = document.getElementById('p2ColorWrap');
+
+      if (m === 1) {
+        b1.className = 'btn-3d bg-emerald-500 text-white font-display font-bold py-3 px-2 rounded-xl text-sm border-2 border-emerald-700 flex flex-col items-center';
+        b2.className = 'btn-3d bg-white text-slate-700 font-display font-bold py-3 px-2 rounded-xl text-sm border-2 border-slate-300 flex flex-col items-center hover:bg-amber-50';
+        p2NameWrap.classList.add('hidden');
+        p2ColorWrap.classList.add('hidden');
+      } else {
+        b2.className = 'btn-3d bg-emerald-500 text-white font-display font-bold py-3 px-2 rounded-xl text-sm border-2 border-emerald-700 flex flex-col items-center';
+        b1.className = 'btn-3d bg-white text-slate-700 font-display font-bold py-3 px-2 rounded-xl text-sm border-2 border-slate-300 flex flex-col items-center hover:bg-amber-50';
+        p2NameWrap.classList.remove('hidden');
+        p2ColorWrap.classList.remove('hidden');
+      }
+    }
+
+    function selectLevel(lvl) {
+      AudioEngine.click();
+      state.level = lvl;
+      const map = { mudah: 'lvlEasy', sedang: 'lvlMedium', sulit: 'lvlHard' };
+      Object.keys(map).forEach(k => {
+        const el = document.getElementById(map[k]);
+        if (k === lvl) {
+          el.className = 'btn-3d bg-emerald-500 text-white font-display font-bold py-2.5 px-2 rounded-xl text-xs sm:text-sm border-2 border-emerald-700';
+        } else {
+          el.className = 'btn-3d bg-white text-slate-700 font-display font-bold py-2.5 px-2 rounded-xl text-xs sm:text-sm border-2 border-slate-300 hover:bg-purple-100';
+        }
+      });
+    }
+
+    function showScreen(screenId) {
+      ['screenLogin', 'screenGame1P', 'screenGame2P', 'screenResult'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(screenId).classList.remove('hidden');
+      state.activeScreen = screenId;
+
+      const btnHome = document.getElementById('btnHomeTop');
+      if (screenId === 'screenLogin') {
+        btnHome.classList.add('hidden');
+      } else {
+        btnHome.classList.remove('hidden');
+      }
+    }
+
+    function startGame() {
+      AudioEngine.init();
+      AudioEngine.click();
+      const n1 = document.getElementById('inputName1').value.trim();
+      const n2 = document.getElementById('inputName2').value.trim();
+      const cls = document.getElementById('inputClass').value.trim();
+      const errBox = document.getElementById('loginError');
+
+      if (!n1) {
+        errBox.textContent = '⚠️ Silakan masukkan Nama Siswa (Pemain 1) terlebih dahulu!';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (state.mode === 2 && !n2) {
+        errBox.textContent = '⚠️ Silakan masukkan Nama Pemain 2 untuk mode Balap Bersama!';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (!cls) {
+        errBox.textContent = '⚠️ Silakan masukkan Kelas (contoh: 4A atau 4B)!';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      errBox.classList.add('hidden');
+
+      state.p1Name = n1;
+      state.p2Name = n2 || 'Pemain 2';
+      state.className = cls.toUpperCase();
+
+      if (state.mode === 1) {
+        initGame1P();
+      } else {
+        initGame2P();
+      }
+    }
+
+    function replayGame() {
+      AudioEngine.click();
+      stopConfetti();
+      if (state.mode === 1) initGame1P();
+      else initGame2P();
+    }
+
+    function confirmGoHome() {
+      AudioEngine.click();
+      if (state.activeScreen === 'screenResult') {
+        goHome();
+        return;
+      }
+      document.getElementById('modalConfirmHome').classList.remove('hidden');
+    }
+
+    function closeConfirmHome() {
+      AudioEngine.click();
+      document.getElementById('modalConfirmHome').classList.add('hidden');
+    }
+
+    function goHome() {
+      AudioEngine.click();
+      document.getElementById('modalConfirmHome').classList.add('hidden');
+      document.getElementById('modalQuiz1P').classList.add('hidden');
+      stopAllGames();
+      stopConfetti();
+      showScreen('screenLogin');
+    }
+
+    function stopAllGames() {
+      if (g1.raf) cancelAnimationFrame(g1.raf);
+      g1.running = false;
+      g1.paused = true;
+      if (g1.quizTimer) clearInterval(g1.quizTimer);
+
+      if (g2.raf) cancelAnimationFrame(g2.raf);
+      g2.running = false;
+      if (g2.timer) clearInterval(g2.timer);
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /* =========================================================================
+       4. MODE 1 PEMAIN (BALAP SOLO VS AI - HTML5 CANVAS)
+       ========================================================================= */
+    const g1 = {
+      canvas: null, ctx: null, raf: null,
+      running: false, paused: false,
+      lane: 1, // 0, 1, 2
+      carX: 0, targetX: 0,
+      score: 0, correctCount: 0, totalAnswered: 0,
+      progress: 0, aiProgress: 0,
+      turboTimer: 0, shakeTimer: 0,
+      roadOffset: 0, frameCount: 0,
+      items: [], particles: [], clouds: [],
+      questions: [], qIndex: 0,
+      quizTimer: null, quizTimeLeft: 0, currentQ: null,
+      touchStartX: null
+    };
+
+    function initGame1P() {
+      stopAllGames();
+      showScreen('screenGame1P');
+
+      document.getElementById('hud1Name').textContent = state.p1Name;
+      document.getElementById('hud1Class').textContent = state.className;
+      document.getElementById('hud1Score').textContent = '0';
+      document.getElementById('hud1Correct').textContent = '0';
+      document.getElementById('prog1Player').style.width = '0%';
+      document.getElementById('prog1AI').style.left = '0%';
+
+      g1.canvas = document.getElementById('canvas1P');
+      g1.ctx = g1.canvas.getContext('2d');
+      resizeCanvas1P();
+
+      g1.lane = 1;
+      g1.score = 0;
+      g1.correctCount = 0;
+      g1.totalAnswered = 0;
+      g1.progress = 0;
+      g1.aiProgress = 0;
+      g1.turboTimer = 0;
+      g1.shakeTimer = 0;
+      g1.roadOffset = 0;
+      g1.frameCount = 0;
+      g1.items = [];
+      g1.particles = [];
+      g1.questions = shuffleArray(QUESTION_BANK[state.level]);
+      g1.qIndex = 0;
+      g1.running = true;
+      g1.paused = true;
+
+      // Inisialisasi awan
+      g1.clouds = [
+        { x: 60, y: 30, s: 1.0 },
+        { x: 260, y: 50, s: 0.8 },
+        { x: 480, y: 25, s: 1.2 }
+      ];
+
+      updateCarTarget1P();
+      g1.carX = g1.targetX;
+
+      // Hitung mundur 3-2-1-GO!
+      runCountdown('countdownOverlay1P', 'countdownText1P', () => {
+        g1.paused = false;
+        loop1P();
+      });
+      draw1P();
+    }
+
+    function resizeCanvas1P() {
+      if (!g1.canvas) return;
+      const parent = g1.canvas.parentElement;
+      g1.canvas.width = parent.clientWidth;
+      g1.canvas.height = parent.clientHeight;
+      updateCarTarget1P();
+    }
+
+    function getRoadBounds1P() {
+      const w = g1.canvas.width;
+      const roadW = Math.min(w * 0.72, 420);
+      const left = (w - roadW) / 2;
+      const laneW = roadW / 3;
+      return { left, roadW, laneW };
+    }
+
+    function updateCarTarget1P() {
+      if (!g1.canvas) return;
+      const { left, laneW } = getRoadBounds1P();
+      g1.targetX = left + laneW * g1.lane + laneW / 2;
+    }
+
+    function movePlayer1P(dir) {
+      if (!g1.running || g1.paused) return;
+      const next = Math.max(0, Math.min(2, g1.lane + dir));
+      if (next !== g1.lane) {
+        g1.lane = next;
+        updateCarTarget1P();
+        AudioEngine.click();
+      }
+    }
+
+    function loop1P() {
+      if (!g1.running) return;
+      if (!g1.paused) {
+        update1P();
+      }
+      draw1P();
+      g1.raf = requestAnimationFrame(loop1P);
+    }
+
+    function update1P() {
+      const cfg = LEVEL_CONFIG[state.level];
+      const isTurbo = g1.turboTimer > 0;
+      const speed = isTurbo ? cfg.speed * 1.85 : cfg.speed;
+
+      g1.frameCount++;
+      g1.roadOffset = (g1.roadOffset + speed * 2.2) % 60;
+
+      // Gerak halus mobil
+      g1.carX += (g1.targetX - g1.carX) * 0.24;
+
+      // Progres perjalanan
+      g1.progress += isTurbo ? 0.16 : 0.055;
+      g1.aiProgress += cfg.aiSpeed;
+
+      if (g1.turboTimer > 0) {
+        g1.turboTimer--;
+        // Partikel api turbo
+        g1.particles.push({
+          x: g1.carX + (Math.random() - 0.5) * 18,
+          y: g1.canvas.height - 42,
+          vy: 4 + Math.random() * 3,
+          r: 6 + Math.random() * 5,
+          color: Math.random() > 0.5 ? '#f97316' : '#facc15',
+          life: 18
+        });
+      }
+      if (g1.shakeTimer > 0) g1.shakeTimer--;
+
+      // Update HUD progres
+      document.getElementById('prog1Player').style.width = `${Math.min(100, g1.progress)}%`;
+      document.getElementById('prog1AI').style.left = `calc(${Math.min(98, g1.aiProgress)}% - 4px)`;
+
+      // Spawn objek (bintang, batu, gerbang kuis)
+      if (g1.frameCount % cfg.spawnRate === 0) {
+        const lane = Math.floor(Math.random() * 3);
+        const r = Math.random();
+        let type = 'star';
+        if (g1.frameCount % (cfg.spawnRate * 3) === 0 && g1.qIndex < g1.questions.length) {
+          type = 'quiz';
+        } else if (r < 0.45) {
+          type = 'rock';
+        }
+        g1.items.push({ lane, y: -40, type });
+      }
+
+      // Update item & tabrakan
+      const { left, laneW } = getRoadBounds1P();
+      const carY = g1.canvas.height - 85;
+
+      for (let i = g1.items.length - 1; i >= 0; i--) {
+        const it = g1.items[i];
+        it.y += speed * 1.4;
+        const ix = left + laneW * it.lane + laneW / 2;
+
+        // Cek tabrakan
+        if (Math.abs(ix - g1.carX) < laneW * 0.42 && Math.abs(it.y - carY) < 44) {
+          if (it.type === 'star') {
+            AudioEngine.star();
+            g1.score += 20;
+            document.getElementById('hud1Score').textContent = g1.score;
+            spawnBurst(ix, it.y, '#facc15');
+          } else if (it.type === 'rock') {
+            AudioEngine.crash();
+            g1.shakeTimer = 14;
+            g1.score = Math.max(0, g1.score - 10);
+            g1.progress = Math.max(0, g1.progress - 1.5);
+            document.getElementById('hud1Score').textContent = g1.score;
+            spawnBurst(ix, it.y, '#ef4444');
+          } else if (it.type === 'quiz') {
+            g1.items.splice(i, 1);
+            triggerQuiz1P();
+            return;
+          }
+          g1.items.splice(i, 1);
+          continue;
+        }
+
+        if (it.y > g1.canvas.height + 60) {
+          g1.items.splice(i, 1);
+        }
+      }
+
+      // Update partikel
+      for (let i = g1.particles.length - 1; i >= 0; i--) {
+        const p = g1.particles[i];
+        p.x += p.vx || 0;
+        p.y += p.vy || 0;
+        p.life--;
+        if (p.life <= 0) g1.particles.splice(i, 1);
+      }
+
+      // Update awan
+      g1.clouds.forEach(c => {
+        c.x += 0.35 * c.s;
+        if (c.x > g1.canvas.width + 60) c.x = -60;
+      });
+
+      // Cek Finis
+      if (g1.progress >= 100 || g1.aiProgress >= 100) {
+        finishGame1P(g1.progress >= g1.aiProgress);
+      }
+    }
+
+    function spawnBurst(x, y, color) {
+      for (let i = 0; i < 10; i++) {
+        g1.particles.push({
+          x, y,
+          vx: (Math.random() - 0.5) * 6,
+          vy: (Math.random() - 0.5) * 6,
+          r: 4 + Math.random() * 4,
+          color,
+          life: 20
+        });
+      }
+    }
+
+    function draw1P() {
+      const ctx = g1.ctx;
+      const w = g1.canvas.width;
+      const h = g1.canvas.height;
+      ctx.save();
+
+      if (g1.shakeTimer > 0) {
+        ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+      }
+
+      // Langit & Gurun
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+      skyGrad.addColorStop(0, '#38bdf8');
+      skyGrad.addColorStop(0.28, '#bae6fd');
+      skyGrad.addColorStop(0.29, '#fcd34d');
+      skyGrad.addColorStop(1, '#f59e0b');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Awan
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      g1.clouds.forEach(c => {
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 18 * c.s, 0, Math.PI * 2);
+        ctx.arc(c.x + 16 * c.s, c.y - 6 * c.s, 22 * c.s, 0, Math.PI * 2);
+        ctx.arc(c.x + 34 * c.s, c.y, 16 * c.s, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Jalan Raya Gurun
+      const { left, roadW, laneW } = getRoadBounds1P();
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(left, 0, roadW, h);
+
+      // Pinggiran jalan (merah-putih / emas)
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(left - 8, 0, 8, h);
+      ctx.fillRect(left + roadW, 0, 8, h);
+
+      // Marka jalur animasi
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 4;
+      ctx.setLineDash([28, 32]);
+      ctx.lineDashOffset = -g1.roadOffset;
+      for (let i = 1; i <= 2; i++) {
+        ctx.beginPath();
+        ctx.moveTo(left + laneW * i, 0);
+        ctx.lineTo(left + laneW * i, h);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      // Pohon Kurma di sisi jalan
+      const palmSpacing = 120;
+      const offsetPalm = (g1.frameCount * 3.5) % palmSpacing;
+      for (let py = -60 + offsetPalm; py < h + 60; py += palmSpacing) {
+        drawPalmTree(ctx, left - 34, py);
+        drawPalmTree(ctx, left + roadW + 34, py);
+      }
+
+      // Item (Bintang, Batu, Gerbang Kuis)
+      g1.items.forEach(it => {
+        const ix = left + laneW * it.lane + laneW / 2;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        if (it.type === 'star') {
+          ctx.font = '32px sans-serif';
+          ctx.fillText('⭐', ix, it.y);
+        } else if (it.type === 'rock') {
+          ctx.font = '34px sans-serif';
+          ctx.fillText('🪨', ix, it.y);
+        } else if (it.type === 'quiz') {
+          ctx.fillStyle = '#10b981';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3;
+          roundRect(ctx, ix - 34, it.y - 20, 68, 40, 12, true, true);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 14px Fredoka, sans-serif';
+          ctx.fillText('KUIS ⚡', ix, it.y + 1);
+        }
+      });
+
+      // Mobil Lawan (AI) jika dekat dengan pemain
+      const diff = g1.aiProgress - g1.progress;
+      if (Math.abs(diff) < 18) {
+        const aiY = (h - 85) - diff * 14;
+        const aiX = left + laneW * 0.5;
+        drawTopCar(ctx, aiX, aiY, '#f43f5e', '#9f1239', 'AI');
+      }
+
+      // Partikel
+      g1.particles.forEach(p => {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Mobil Pemain 1
+      drawTopCar(ctx, g1.carX, h - 85, state.p1Color.hex, state.p1Color.dark, 'P1');
+
+      ctx.restore();
+    }
+
+    function drawPalmTree(ctx, x, y) {
+      ctx.fillStyle = '#92400e';
+      ctx.fillRect(x - 4, y, 8, 22);
+      ctx.fillStyle = '#16a34a';
+      ctx.beginPath();
+      ctx.arc(x, y - 4, 16, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawTopCar(ctx, x, y, color, darkColor, label) {
+      ctx.save();
+      ctx.translate(x, y);
+      // Bayangan
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
+      roundRect(ctx, -22, -32, 48, 70, 14, true, false);
+      // Roda
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-26, -24, 6, 16);
+      ctx.fillRect(20, -24, 6, 16);
+      ctx.fillRect(-26, 10, 6, 16);
+      ctx.fillRect(20, 10, 6, 16);
+      // Badan mobil
+      ctx.fillStyle = color;
+      ctx.strokeStyle = darkColor;
+      ctx.lineWidth = 2.5;
+      roundRect(ctx, -22, -34, 44, 68, 13, true, true);
+      // Kaca depan
+      ctx.fillStyle = '#bae6fd';
+      roundRect(ctx, -15, -18, 30, 16, 5, true, false);
+      // Lampu depan
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(-16, -34, 9, 5);
+      ctx.fillRect(7, -34, 9, 5);
+      // Label
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px Fredoka, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, 0, 18);
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    /* ----- KUIS MODAL 1 PEMAIN ----- */
+    function triggerQuiz1P() {
+      g1.paused = true;
+      const q = g1.questions[g1.qIndex % g1.questions.length];
+      g1.qIndex++;
+      g1.currentQ = q;
+
+      const cfg = LEVEL_CONFIG[state.level];
+      g1.quizTimeLeft = cfg.time;
+
+      document.getElementById('q1PText').textContent = q.q;
+      document.getElementById('q1PFeedback').classList.add('hidden');
+      const optWrap = document.getElementById('q1POptions');
+      optWrap.innerHTML = '';
+
+      const letters = ['A', 'B', 'C', 'D'];
+      q.opts.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-3d text-left bg-sky-50 hover:bg-amber-100 border-2 border-sky-300 text-slate-800 font-bold px-4 py-3 rounded-2xl text-sm sm:text-base flex items-center gap-3';
+        btn.innerHTML = `<span class="w-8 h-8 rounded-xl bg-sky-500 text-white font-display flex items-center justify-center shrink-0">${letters[idx]}</span><span>${opt}</span>`;
+        btn.onclick = () => submitAnswer1P(idx);
+        optWrap.appendChild(btn);
+      });
+
+      document.getElementById('modalQuiz1P').classList.remove('hidden');
+      updateQuizTimerUI1P(cfg.time);
+
+      if (g1.quizTimer) clearInterval(g1.quizTimer);
+      g1.quizTimer = setInterval(() => {
+        g1.quizTimeLeft -= 0.1;
+        updateQuizTimerUI1P(cfg.time);
+        if (g1.quizTimeLeft <= 0) {
+          clearInterval(g1.quizTimer);
+          submitAnswer1P(-1); // Waktu habis
+        }
+      }, 100);
+    }
+
+    function updateQuizTimerUI1P(maxTime) {
+      const pct = Math.max(0, (g1.quizTimeLeft / maxTime) * 100);
+      document.getElementById('q1PTimerBar').style.width = `${pct}%`;
+      document.getElementById('q1PTimerText').textContent = `⏱️ ${Math.ceil(Math.max(0, g1.quizTimeLeft))} dtk`;
+    }
+
+    function submitAnswer1P(selectedIdx) {
+      if (g1.quizTimer) clearInterval(g1.quizTimer);
+      const q = g1.currentQ;
+      const isCorrect = selectedIdx === q.ans;
+      g1.totalAnswered++;
+
+      const buttons = document.getElementById('q1POptions').querySelectorAll('button');
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        if (i === q.ans) {
+          b.className = 'text-left bg-emerald-500 border-2 border-emerald-700 text-white font-bold px-4 py-3 rounded-2xl text-sm sm:text-base flex items-center gap-3';
+        } else if (i === selectedIdx) {
+          b.className = 'text-left bg-rose-500 border-2 border-rose-700 text-white font-bold px-4 py-3 rounded-2xl text-sm sm:text-base flex items-center gap-3';
+        } else {
+          b.className = 'text-left bg-slate-100 border-2 border-slate-200 text-slate-400 font-bold px-4 py-3 rounded-2xl text-sm sm:text-base flex items-center gap-3';
+        }
+      });
+
+      const fb = document.getElementById('q1PFeedback');
+      const fbTitle = document.getElementById('q1PFeedbackTitle');
+      const fbExp = document.getElementById('q1PFeedbackExp');
+      fb.classList.remove('hidden');
+
+      if (isCorrect) {
+        AudioEngine.turbo();
+        g1.correctCount++;
+        g1.score += 100;
+        g1.progress = Math.min(99, g1.progress + 14);
+        g1.turboTimer = 95;
+        document.getElementById('hud1Score').textContent = g1.score;
+        document.getElementById('hud1Correct').textContent = g1.correctCount;
+
+        fb.className = 'mt-4 p-4 rounded-2xl border-2 bg-emerald-50 border-emerald-400';
+        fbTitle.className = 'font-display font-bold text-lg text-emerald-800';
+        fbTitle.textContent = '🎉 MasyaAllah, Benar! TURBO AKTIF (+100 Poin)';
+      } else {
+        AudioEngine.wrong();
+        fb.className = 'mt-4 p-4 rounded-2xl border-2 bg-rose-50 border-rose-400';
+        fbTitle.className = 'font-display font-bold text-lg text-rose-800';
+        fbTitle.textContent = selectedIdx === -1 ? '⏱️ Waktu Habis! Yuk simak penjelasannya:' : '😅 Kurang Tepat! Yuk simak penjelasannya:';
+      }
+      fbExp.textContent = `💡 ${q.exp}`;
+    }
+
+    function closeQuiz1P() {
+      AudioEngine.click();
+      document.getElementById('modalQuiz1P').classList.add('hidden');
+      g1.paused = false;
+
+      if (g1.turboTimer > 0) {
+        const toast = document.getElementById('toast1P');
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 1800);
+      }
+    }
+
+    function finishGame1P(playerWon) {
+      stopAllGames();
+      AudioEngine.victory();
+
+      const stars = g1.correctCount >= 4 && playerWon ? 3 : (g1.correctCount >= 2 ? 2 : 1);
+      saveScore({
+        name: state.p1Name,
+        className: state.className,
+        level: state.level,
+        mode: '1P',
+        score: g1.score
+      });
+
+      showResultScreen({
+        title: playerWon ? 'Alhamdulillah, Kamu Juara Sampai di Madinah!' : 'Hebat! Kamu Berhasil Menyelesaikan Perjalanan!',
+        subtitle: `${state.p1Name} • Kelas ${state.className}`,
+        score: g1.score,
+        correct: `${g1.correctCount} Soal`,
+        stars
+      });
+    }
+
+    /* =========================================================================
+       5. MODE 2 PEMAIN (BALAP BERSAMA / PAPAN INTERAKTIF DIGITAL)
+       ========================================================================= */
+    const g2 = {
+      canvas: null, ctx: null, raf: null,
+      running: false, locked: false,
+      p1Prog: 0, p2Prog: 0,
+      p1Score: 0, p2Score: 0,
+      p1Correct: 0, p2Correct: 0,
+      p1Turbo: 0, p2Turbo: 0,
+      questions: [], qIndex: 0,
+      timer: null, timeLeft: 0,
+      particles: []
+    };
+
+    function initGame2P() {
+      stopAllGames();
+      showScreen('screenGame2P');
+
+      document.getElementById('hud2P1Name').textContent = state.p1Name;
+      document.getElementById('hud2P2Name').textContent = state.p2Name;
+      document.getElementById('btnLabelP1').textContent = state.p1Name;
+      document.getElementById('btnLabelP2').textContent = state.p2Name;
+      document.getElementById('hud2P1Score').textContent = '0';
+      document.getElementById('hud2P2Score').textContent = '0';
+
+      g2.canvas = document.getElementById('canvas2P');
+      g2.ctx = g2.canvas.getContext('2d');
+      resizeCanvas2P();
+
+      g2.p1Prog = 0; g2.p2Prog = 0;
+      g2.p1Score = 0; g2.p2Score = 0;
+      g2.p1Correct = 0; g2.p2Correct = 0;
+      g2.p1Turbo = 0; g2.p2Turbo = 0;
+      g2.questions = shuffleArray(QUESTION_BANK[state.level]);
+      g2.qIndex = 0;
+      g2.particles = [];
+      g2.running = true;
+      g2.locked = true;
+
+      document.getElementById('q2PTotal').textContent = g2.questions.length;
+      document.getElementById('q2PFeedback').classList.add('hidden');
+
+      loop2P();
+      runCountdown('countdownOverlay2P', 'countdownText2P', () => {
+        loadQuestion2P();
+      });
+    }
+
+    function resizeCanvas2P() {
+      if (!g2.canvas) return;
+      const parent = g2.canvas.parentElement;
+      g2.canvas.width = parent.clientWidth;
+      g2.canvas.height = parent.clientHeight;
+    }
+
+    function loop2P() {
+      if (!g2.running) return;
+      draw2P();
+      g2.raf = requestAnimationFrame(loop2P);
+    }
+
+    function draw2P() {
+      const ctx = g2.ctx;
+      const w = g2.canvas.width;
+      const h = g2.canvas.height;
+
+      // Langit & Gurun
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, '#38bdf8');
+      grad.addColorStop(0.32, '#bae6fd');
+      grad.addColorStop(0.33, '#fde68a');
+      grad.addColorStop(1, '#f59e0b');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Lintasan 2 jalur horizontal
+      const trackTop = h * 0.34;
+      const trackH = h * 0.58;
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(0, trackTop, w, trackH);
+
+      // Garis tengah pemisah
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([18, 16]);
+      ctx.beginPath();
+      ctx.moveTo(0, trackTop + trackH / 2);
+      ctx.lineTo(w, trackTop + trackH / 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Garis Finis Madinah di kanan
+      const finishX = w - 48;
+      ctx.fillStyle = '#ffffff';
+      for (let y = trackTop; y < trackTop + trackH; y += 14) {
+        ctx.fillRect(finishX, y, 10, 7);
+        ctx.fillStyle = ctx.fillStyle === '#ffffff' ? '#0f172a' : '#ffffff';
+      }
+      ctx.font = '24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🕌', finishX + 20, trackTop - 8);
+      ctx.fillText('🕋', 28, trackTop - 8);
+
+      // Posisi mobil P1 & P2
+      const startX = 48;
+      const maxDist = finishX - startX - 28;
+      const x1 = startX + (Math.min(100, g2.p1Prog) / 100) * maxDist;
+      const x2 = startX + (Math.min(100, g2.p2Prog) / 100) * maxDist;
+      const y1 = trackTop + trackH * 0.25;
+      const y2 = trackTop + trackH * 0.75;
+
+      // Partikel turbo
+      if (g2.p1Turbo > 0) {
+        g2.p1Turbo--;
+        g2.particles.push({ x: x1 - 28, y: y1 + (Math.random() - 0.5) * 10, vx: -4, r: 6, color: '#f97316', life: 14 });
+      }
+      if (g2.p2Turbo > 0) {
+        g2.p2Turbo--;
+        g2.particles.push({ x: x2 - 28, y: y2 + (Math.random() - 0.5) * 10, vx: -4, r: 6, color: '#facc15', life: 14 });
+      }
+
+      for (let i = g2.particles.length - 1; i >= 0; i--) {
+        const p = g2.particles[i];
+        p.x += p.vx;
+        p.life--;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        if (p.life <= 0) g2.particles.splice(i, 1);
+      }
+
+      drawSideCar(ctx, x1, y1, state.p1Color.hex, state.p1Color.dark, 'P1');
+      drawSideCar(ctx, x2, y2, state.p2Color.hex, state.p2Color.dark, 'P2');
+    }
+
+    function drawSideCar(ctx, x, y, color, darkColor, label) {
+      ctx.save();
+      ctx.translate(x, y);
+      // Badan mobil
+      ctx.fillStyle = color;
+      ctx.strokeStyle = darkColor;
+      ctx.lineWidth = 2;
+      roundRect(ctx, -26, -14, 52, 24, 8, true, true);
+      // Atap
+      roundRect(ctx, -14, -22, 26, 12, 6, true, true);
+      // Kaca
+      ctx.fillStyle = '#bae6fd';
+      roundRect(ctx, -2, -20, 12, 8, 3, true, false);
+      // Roda
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(-14, 10, 7, 0, Math.PI * 2);
+      ctx.arc(14, 10, 7, 0, Math.PI * 2);
+      ctx.fill();
+      // Label
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px Fredoka, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, -4, 2);
+      ctx.restore();
+    }
+
+    function loadQuestion2P() {
+      if (!g2.running) return;
+      if (g2.p1Prog >= 100 || g2.p2Prog >= 100 || g2.qIndex >= g2.questions.length) {
+        finishGame2P();
+        return;
+      }
+
+      g2.locked = false;
+      const q = g2.questions[g2.qIndex];
+      const cfg = LEVEL_CONFIG[state.level];
+      g2.timeLeft = cfg.time;
+
+      document.getElementById('q2PNum').textContent = g2.qIndex + 1;
+      document.getElementById('q2PText').textContent = q.q;
+      document.getElementById('q2PFeedback').classList.add('hidden');
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const preview = document.getElementById('q2POptionsPreview');
+      preview.innerHTML = q.opts.map((o, i) => `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex items-center gap-2">
+          <span class="bg-amber-400 text-amber-950 font-display font-bold w-7 h-7 rounded-lg flex items-center justify-center shrink-0">${letters[i]}</span>
+          <span>${o}</span>
+        </div>
+      `).join('');
+
+      if (g2.timer) clearInterval(g2.timer);
+      g2.timer = setInterval(() => {
+        g2.timeLeft -= 0.1;
+        const pct = Math.max(0, (g2.timeLeft / cfg.time) * 100);
+        document.getElementById('q2PTimerBar').style.width = `${pct}%`;
+        document.getElementById('q2PTimerText').textContent = `⏱️ ${Math.ceil(Math.max(0, g2.timeLeft))} dtk`;
+        if (g2.timeLeft <= 0) {
+          clearInterval(g2.timer);
+          revealRound2P(0, false);
+        }
+      }, 100);
+    }
+
+    function answer2P(playerNum, optIdx) {
+      if (!g2.running || g2.locked) return;
+      const q = g2.questions[g2.qIndex];
+      const isCorrect = optIdx === q.ans;
+
+      if (isCorrect) {
+        if (g2.timer) clearInterval(g2.timer);
+        AudioEngine.turbo();
+        if (playerNum === 1) {
+          g2.p1Score += 100;
+          g2.p1Correct++;
+          g2.p1Prog += 20;
+          g2.p1Turbo = 35;
+          document.getElementById('hud2P1Score').textContent = g2.p1Score;
+        } else {
+          g2.p2Score += 100;
+          g2.p2Correct++;
+          g2.p2Prog += 20;
+          g2.p2Turbo = 35;
+          document.getElementById('hud2P2Score').textContent = g2.p2Score;
+        }
+        revealRound2P(playerNum, true);
+      } else {
+        AudioEngine.wrong();
+        if (playerNum === 1) {
+          g2.p1Score = Math.max(0, g2.p1Score - 20);
+          document.getElementById('hud2P1Score').textContent = g2.p1Score;
+        } else {
+          g2.p2Score = Math.max(0, g2.p2Score - 20);
+          document.getElementById('hud2P2Score').textContent = g2.p2Score;
+        }
+      }
+    }
+
+    function revealRound2P(winnerPlayer, someoneCorrect) {
+      g2.locked = true;
+      const q = g2.questions[g2.qIndex];
+      const fb = document.getElementById('q2PFeedback');
+      const title = document.getElementById('q2PFeedbackTitle');
+      const exp = document.getElementById('q2PFeedbackExp');
+      fb.classList.remove('hidden');
+
+      if (someoneCorrect) {
+        const wName = winnerPlayer === 1 ? state.p1Name : state.p2Name;
+        title.textContent = `🚀 ${wName} Lebih Cepat & Benar! TURBO BOOST!`;
+      } else {
+        title.textContent = `⏱️ Waktu Habis! Jawaban benar: ${['A', 'B', 'C', 'D'][q.ans]}`;
+      }
+      exp.textContent = `💡 ${q.exp}`;
+
+      g2.qIndex++;
+      setTimeout(() => {
+        if (g2.running) loadQuestion2P();
+      }, 2600);
+    }
+
+    function finishGame2P() {
+      stopAllGames();
+      AudioEngine.victory();
+
+      let title = 'Seri! Keduanya Hebat Sampai di Madinah!';
+      let topName = state.p1Name;
+      let topScore = g2.p1Score;
+      let topCorrect = g2.p1Correct;
+
+      if (g2.p1Score > g2.p2Score) {
+        title = `🏆 ${state.p1Name} Menang Balap Hijrah!`;
+      } else if (g2.p2Score > g2.p1Score) {
+        title = `🏆 ${state.p2Name} Menang Balap Hijrah!`;
+        topName = state.p2Name;
+        topScore = g2.p2Score;
+        topCorrect = g2.p2Correct;
+      }
+
+      saveScore({
+        name: topName,
+        className: state.className,
+        level: state.level,
+        mode: '2P',
+        score: topScore
+      });
+
+      showResultScreen({
+        title,
+        subtitle: `${state.p1Name} (${g2.p1Score}) vs ${state.p2Name} (${g2.p2Score}) • Kelas ${state.className}`,
+        score: topScore,
+        correct: `${topCorrect} Soal`,
+        stars: 3
+      });
+    }
+
+    /* =========================================================================
+       6. UTILITAS: HITUNG MUNDUR, HASIL, KONFETI, & PAPAN SKOR
+       ========================================================================= */
+    function runCountdown(overlayId, textId, callback) {
+      const ov = document.getElementById(overlayId);
+      const tx = document.getElementById(textId);
+      ov.classList.remove('hidden');
+      const steps = ['3', '2', '1', 'GO!'];
+      let idx = 0;
+
+      function next() {
+        tx.textContent = steps[idx];
+        AudioEngine.countdown(steps[idx] === 'GO!');
+        idx++;
+        if (idx < steps.length) {
+          setTimeout(next, 750);
+        } else {
+          setTimeout(() => {
+            ov.classList.add('hidden');
+            callback();
+          }, 550);
+        }
+      }
+      next();
+    }
+
+    function showResultScreen({ title, subtitle, score, correct, stars }) {
+      showScreen('screenResult');
+      document.getElementById('resTitle').textContent = title;
+      document.getElementById('resSubtitle').textContent = subtitle;
+      document.getElementById('resScore').textContent = score;
+      document.getElementById('resCorrect').textContent = correct;
+      document.getElementById('resLevel').textContent = LEVEL_CONFIG[state.level].label;
+      document.getElementById('resStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+      document.getElementById('resHikmah').textContent = HIKMAH_LIST[Math.floor(Math.random() * HIKMAH_LIST.length)];
+      startConfetti();
+    }
+
+    /* ----- KONFETI ----- */
+    let confettiRaf = null;
+    function startConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+      const pieces = Array.from({ length: 65 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        w: 8 + Math.random() * 6,
+        h: 8 + Math.random() * 6,
+        vy: 2 + Math.random() * 3,
+        vx: (Math.random() - 0.5) * 2,
+        color: ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#a855f7'][Math.floor(Math.random() * 5)]
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.y += p.vy;
+          p.x += p.vx;
+          if (p.y > canvas.height) p.y = -10;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.w, p.h);
+        });
+        confettiRaf = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+    function stopConfetti() {
+      if (confettiRaf) cancelAnimationFrame(confettiRaf);
+    }
+
+    /* ----- PAPAN SKOR (LOCALSTORAGE) ----- */
+    const STORAGE_KEY = 'balap_hijrah_scores_v1';
+    function getScores() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+    function saveScore(entry) {
+      const list = getScores();
+      list.push({ ...entry, date: new Date().toLocaleDateString('id-ID') });
+      list.sort((a, b) => b.score - a.score);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 25)));
+    }
+    function openLeaderboard() {
+      AudioEngine.click();
+      const body = document.getElementById('leaderboardBody');
+      const scores = getScores();
+      if (scores.length === 0) {
+        body.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada skor tersimpan. Ayo mulai balapan!</td></tr>`;
+      } else {
+        body.innerHTML = scores.map((s, i) => `
+          <tr class="${i === 0 ? 'bg-amber-50' : ''}">
+            <td class="p-2.5">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}</td>
+            <td class="p-2.5 text-slate-800">${s.name} <span class="text-[10px] bg-slate-200 px-1.5 py-0.5 rounded">${s.mode || '1P'}</span></td>
+            <td class="p-2.5">${s.className}</td>
+            <td class="p-2.5 capitalize">${s.level}</td>
+            <td class="p-2.5 text-right text-emerald-700 font-display text-base">${s.score}</td>
+          </tr>
+        `).join('');
+      }
+      cancelClearScores();
+      document.getElementById('modalLeaderboard').classList.remove('hidden');
+    }
+    function closeLeaderboard() {
+      AudioEngine.click();
+      document.getElementById('modalLeaderboard').classList.add('hidden');
+    }
+    function askClearScores() {
+      document.getElementById('btnClearScores').classList.add('hidden');
+      document.getElementById('confirmClearWrap').classList.remove('hidden');
+    }
+    function cancelClearScores() {
+      document.getElementById('btnClearScores').classList.remove('hidden');
+      document.getElementById('confirmClearWrap').classList.add('hidden');
+    }
+    function clearScoresConfirmed() {
+      localStorage.removeItem(STORAGE_KEY);
+      openLeaderboard();
+    }
+
+    /* =========================================================================
+       7. EVENT LISTENERS (KEYBOARD, SENTUH, SWIPE, RESIZE)
+       ========================================================================= */
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      // Kontrol 1 Pemain
+      if (state.activeScreen === 'screenGame1P' && g1.running && !g1.paused) {
+        if (k === 'arrowleft' || k === 'a') movePlayer1P(-1);
+        if (k === 'arrowright' || k === 'd') movePlayer1P(1);
+      }
+      // Kontrol 2 Pemain
+      if (state.activeScreen === 'screenGame2P' && g2.running && !g2.locked) {
+        if (k === 'q' || k === '1') answer2P(1, 0);
+        if (k === 'w' || k === '2') answer2P(1, 1);
+        if (k === 'e' || k === '3') answer2P(1, 2);
+        if (k === 'r' || k === '4') answer2P(1, 3);
+
+        if (k === 'u' || k === '7') answer2P(2, 0);
+        if (k === 'i' || k === '8') answer2P(2, 1);
+        if (k === 'o' || k === '9') answer2P(2, 2);
+        if (k === 'p' || k === '0') answer2P(2, 3);
+      }
+    });
+
+    // Tap & Swipe langsung di Canvas 1P
+    window.addEventListener('load', () => {
+      renderColorPickers();
+      const c1 = document.getElementById('canvas1P');
+      c1.addEventListener('pointerdown', (e) => {
+        if (!g1.running || g1.paused) return;
+        const rect = c1.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        g1.touchStartX = x;
+        const { left, laneW } = getRoadBounds1P();
+        if (x >= left && x <= left + laneW * 3) {
+          const tappedLane = Math.floor((x - left) / laneW);
+          if (tappedLane >= 0 && tappedLane <= 2 && tappedLane !== g1.lane) {
+            g1.lane = tappedLane;
+            updateCarTarget1P();
+            AudioEngine.click();
+          }
+        }
+      });
+      c1.addEventListener('pointerup', (e) => {
+        if (g1.touchStartX === null) return;
+        const rect = c1.getBoundingClientRect();
+        const dx = (e.clientX - rect.left) - g1.touchStartX;
+        if (Math.abs(dx) > 35) {
+          movePlayer1P(dx > 0 ? 1 : -1);
+        }
+        g1.touchStartX = null;
+      });
+    });
+
+    window.addEventListener('resize', () => {
+      if (state.activeScreen === 'screenGame1P') resizeCanvas1P();
+      if (state.activeScreen === 'screenGame2P') resizeCanvas2P();
+    });
+  </script>
+</body>
+</html>
